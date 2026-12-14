@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Weather | AgroSmart</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='shared.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='weather.css') }}">
+</head>
+<body>
+{% set active='weather' %}
+{% include '_sidebar.html' %}
+<div class="main">
+  <p class="page-title" data-lang="weather_title">🌦 Weather Forecast</p>
+  <p class="page-sub" data-lang="weather_sub">Search your city to get live weather and farming advice</p>
+
+  {% with messages=get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat,msg in messages %}
+      <div class="flash flash-{{cat}}">{{ msg }}</div>
+    {% endfor %}{% endif %}
+  {% endwith %}
+
+  <!-- SEARCH BAR -->
+  <div class="card search-card">
+    <form method="POST" class="search-row">
+      <input class="form-input" type="text" name="city" id="cityInput"
+             data-ph="weather_search_ph"
+             placeholder="Search city e.g. Pune, Nashik, Mumbai..." value="{{ request.form.get('city','') }}">
+      <button class="btn-green" type="submit" style="margin-top:0" data-lang="weather_search_btn">🔍 Search</button>
+    </form>
+  </div>
+
+  {% if weather %}
+
+  <!-- RAIN ALERT BANNER -->
+  {% if weather.rain_alert %}
+  <div class="rain-alert-banner">
+    <div class="rain-alert-icon">🌧️</div>
+    <div class="rain-alert-text">
+      <strong data-lang="rain_alert_heading">Rain Alert — Farming Advisory</strong>
+      <p>{{ weather.rain_alert.msg }}</p>
+    </div>
+    <button class="rain-alert-close" onclick="this.parentElement.style.display='none'">✕</button>
+  </div>
+  {% endif %}
+
+  <!-- WEATHER HERO -->
+  <div class="weather-hero">
+    <div class="weather-hero-left">
+      <p class="weather-city">📍 {{ weather.city }}</p>
+      <p class="weather-temp">{{ weather.temp }}°C</p>
+      <p class="weather-desc">{{ weather.description }}</p>
+    </div>
+    <div class="weather-hero-right">
+      <img src="http://openweathermap.org/img/wn/{{ weather.icon }}@2x.png" class="weather-icon" alt="">
+      <div class="weather-stats-row">
+        <div class="wstat"><span>{{ weather.humidity }}%</span><small data-lang="humidity">Humidity</small></div>
+        <div class="wstat"><span>{{ weather.wind }} m/s</span><small data-lang="wind">Wind</small></div>
+        <div class="wstat"><span>{{ weather.feels }}°C</span><small data-lang="feels_like">Feels Like</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FARMING ADVICE -->
+  <div class="advice-box {{ weather.advice_type }}">
+    <strong data-lang="farming_advice">🌱 Farming Advice</strong>
+    <p>{{ weather.advice }}</p>
+  </div>
+
+  <!-- WIND COMPASS + SPRAY ADVICE -->
+  <div class="wind-compass-row">
+    <div class="wind-compass-card">
+      <p class="section-label" data-lang="wind_direction">💨 Wind Direction</p>
+      <div class="compass-wrap">
+        <svg class="compass-svg" viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg" data-wind-deg="{{ weather.wind_deg }}" id="compassSvg">
+          <circle cx="80" cy="80" r="72" fill="#f0f7f0" stroke="#c8e6c9" stroke-width="2.5"/>
+          <circle cx="80" cy="80" r="60" fill="white" stroke="#e0ede0" stroke-width="1.5"/>
+          <text x="80" y="22" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="13" font-weight="700" fill="#1a3d22">N</text>
+          <text x="80" y="148" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="13" font-weight="700" fill="#1a3d22">S</text>
+          <text x="18"  y="84" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="13" font-weight="700" fill="#1a3d22">W</text>
+          <text x="144" y="84" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="13" font-weight="700" fill="#1a3d22">E</text>
+          <text x="120" y="36" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="#6a8a6a">NE</text>
+          <text x="120" y="130" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="#6a8a6a">SE</text>
+          <text x="38"  y="36" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="#6a8a6a">NW</text>
+          <text x="38"  y="130" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" fill="#6a8a6a">SW</text>
+          <line x1="80" y1="12" x2="80" y2="22" stroke="#c8e6c9" stroke-width="2"/>
+          <line x1="80" y1="138" x2="80" y2="148" stroke="#c8e6c9" stroke-width="2"/>
+          <line x1="12" y1="80" x2="22" y2="80" stroke="#c8e6c9" stroke-width="2"/>
+          <line x1="138" y1="80" x2="148" y2="80" stroke="#c8e6c9" stroke-width="2"/>
+          <g id="compassNeedle">
+            <polygon points="80,22 75,80 85,80" fill="#e53935"/>
+            <polygon points="80,138 75,80 85,80" fill="#b0bec5"/>
+            <circle cx="80" cy="80" r="7" fill="#1a3d22"/>
+            <circle cx="80" cy="80" r="4" fill="white"/>
+          </g>
+          <text x="80" y="100" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="11" fill="#4a7a4a">{{ weather.wind_dir }}</text>
+        </svg>
+
+        <div class="compass-stats">
+          <div class="compass-stat-item">
+            <span class="cstat-val">{{ weather.wind }} m/s</span>
+            <span class="cstat-label" data-lang="wind_speed">Speed</span>
+          </div>
+          <div class="compass-stat-item">
+            <span class="cstat-val">{{ weather.wind_deg }}°</span>
+            <span class="cstat-label" data-lang="wind_degrees">Degrees</span>
+          </div>
+          <div class="compass-stat-item">
+            <span class="cstat-val">{{ weather.wind_dir }}</span>
+            <span class="cstat-label" data-lang="wind_dir_label">Direction</span>
+          </div>
+        </div>
+      </div>
+      <div class="spray-advice-box">
+        <p>{{ weather.spray_msg }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5-DAY FORECAST -->
+  {% if weather.forecast %}
+  <div class="forecast-section">
+    <p class="section-label" data-lang="forecast_label">🗓️ 5-Day Forecast</p>
+    <div class="forecast-strip">
+      {% for day in weather.forecast %}
+      <div class="forecast-card {% if loop.first %}forecast-today{% endif %}">
+        <p class="fc-day">
+          {% if loop.first %}<span data-lang="forecast_today">Today</span>
+          {% elif loop.index == 2 %}<span data-lang="forecast_tomorrow">Tomorrow</span>
+          {% else %}{{ day.date }}
+          {% endif %}
+        </p>
+        <img src="http://openweathermap.org/img/wn/{{ day.icon }}@2x.png" class="fc-icon" alt="{{ day.desc }}">
+        <p class="fc-desc">{{ day.desc }}</p>
+        <div class="fc-temps">
+          <span class="fc-max">{{ day.temp_max|round|int }}°</span>
+          <span class="fc-min">{{ day.temp_min|round|int }}°</span>
+        </div>
+        <div class="fc-rain-bar-wrap" title="{{ day.rain_pct }}% rain chance">
+          <div class="fc-rain-bar" data-pct="{{ day.rain_pct }}"></div>
+        </div>
+        <p class="fc-rain-pct">💧 {{ day.rain_pct }}%</p>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="forecast-note" data-lang="forecast_note">Rain % = probability of precipitation for that day</p>
+  </div>
+  {% endif %}
+
+  {% endif %}
+
+  <!-- QUICK CITY BUTTONS -->
+  <div class="weather-tip-card">
+    <div style="font-size:48px;margin-bottom:12px">🌾</div>
+    <h3 data-lang="weather_tip_h">Search your city above</h3>
+    <p data-lang="weather_tip_p">Get live weather, 5-day forecast, wind compass, and rain alerts for any city in India.</p>
+    <div class="quick-location-section">
+      <h4 class="quick-location-heading">Maharashtra Districts</h4>
+      <div class="quick-cities">
+        {% for district in [
+          'Ahilyanagar', 'Akola', 'Amravati', 'Beed', 'Bhandara', 'Buldhana',
+          'Chandrapur', 'Chhatrapati Sambhajinagar', 'Dhule', 'Gadchiroli',
+          'Gondia', 'Hingoli', 'Jalgaon', 'Jalna', 'Kolhapur', 'Latur',
+          'Mumbai City', 'Mumbai Suburban', 'Nagpur', 'Nanded', 'Nandurbar',
+          'Nashik', 'Dharashiv', 'Palghar', 'Parbhani', 'Pune', 'Raigad',
+          'Ratnagiri', 'Sangli', 'Satara', 'Sindhudurg', 'Solapur', 'Thane',
+          'Wardha', 'Washim', 'Yavatmal'
+        ] %}
+        <button type="button" onclick="searchCity({{ district|tojson }})">{{ district }}</button>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="quick-location-section other-cities-section">
+      <h4 class="quick-location-heading">Other cities</h4>
+      <div class="quick-cities">
+        <button type="button" onclick="searchCity('Mumbai')">Mumbai</button>
+        <button type="button" onclick="searchCity('Delhi')">Delhi</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="{{ url_for('static', filename='shared.js') }}"></script>
+<script>
+setNavUser("{{ user[0] if user and user[0] else '' }}", "{{ user[2] if user else '' }}");
+function searchCity(city){
+  var form = document.querySelector('.search-row');
+  var input = document.getElementById('cityInput');
+  if(!form || !input) return;
+  input.value = city;
+  if(typeof form.requestSubmit === 'function') form.requestSubmit();
+  else form.submit();
+}
+document.querySelectorAll('.fc-rain-bar[data-pct]').forEach(function(el){
+  el.style.width = el.getAttribute('data-pct') + '%';
+});
+var svg = document.getElementById('compassSvg');
+if(svg){
+  var deg = parseFloat(svg.getAttribute('data-wind-deg')) || 0;
+  var needle = document.getElementById('compassNeedle');
+  if(needle){ needle.setAttribute('style','transform:rotate('+deg+'deg);transform-origin:80px 80px;'); }
+}
+</script>
+</body>
+</html>

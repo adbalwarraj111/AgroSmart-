@@ -1,0 +1,296 @@
+/* =====================================================
+   LOGIN SCENE — animated farm background (left panel)
+   Used by templates/login.html (.scene, .grass, #leaves)
+===================================================== */
+
+/* Sky + ground behind the brand text */
+.left-panel {
+  background: linear-gradient(180deg, #1f5f7a 0%, #3f8fa3 45%, #8fcfa0 78%, #2f7a3c 100%);
+}
+
+.left-panel .scene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Keep the text readable over the bright sky */
+.left-inner { text-shadow: 0 2px 12px rgba(0,0,0,0.25); }
+
+/* ---------- Sun ---------- */
+.sun {
+  position: absolute;
+  top: 9%;
+  right: 12%;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff8d6, #ffd65c 55%, #ffb23d 100%);
+  box-shadow: 0 0 60px 18px rgba(255, 214, 92, 0.45);
+  animation: sunPulse 6s ease-in-out infinite;
+}
+@keyframes sunPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.06); }
+}
+
+/* ---------- Clouds ---------- */
+.cloud {
+  position: absolute;
+  height: 40px;
+  width: 130px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 40px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+  animation: drift 55s linear infinite;
+}
+.cloud::before, .cloud::after {
+  content: "";
+  position: absolute;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+}
+.cloud::before { width: 60px; height: 60px; top: -28px; left: 22px; }
+.cloud::after  { width: 46px; height: 46px; top: -18px; left: 66px; }
+.c1 { top: 12%; left: -160px; }
+.c2 { top: 24%; left: -160px; transform: scale(0.7); animation-duration: 75s; animation-delay: -25s; }
+.c3 { top: 6%;  left: -160px; transform: scale(0.85); animation-duration: 65s; animation-delay: -40s; }
+@keyframes drift {
+  from { transform: translateX(0); }
+  to   { transform: translateX(520px); }
+}
+
+/* ---------- Hills and field ---------- */
+.hill {
+  position: absolute;
+  border-radius: 50% 50% 0 0;
+}
+.h1 {
+  width: 150%;
+  height: 46%;
+  left: -25%;
+  bottom: 22%;
+  background: linear-gradient(180deg, #4f9d5a, #3b8048);
+}
+.h2 {
+  width: 120%;
+  height: 34%;
+  left: 20%;
+  bottom: 20%;
+  background: linear-gradient(180deg, #3d8a4b, #2b6a37);
+}
+.field {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28%;
+  background: linear-gradient(180deg, #3f9148 0%, #235c2c 100%);
+}
+
+/* ---------- Farmer walking across the field ---------- */
+.farmer-walker {
+  position: absolute;
+  bottom: 24%;
+  left: -90px;
+  width: 70px;
+  animation: walk 16s linear infinite;
+}
+.farmer-svg {
+  display: block;
+  width: 70px;
+  height: 96px;
+  animation: bob 0.5s ease-in-out infinite alternate;
+}
+@keyframes walk {
+  from { left: -90px; }
+  to   { left: calc(100% + 40px); }
+}
+@keyframes bob {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-3px); }
+}
+.leg-l, .leg-r { transform-origin: 35px 58px; animation: legSwing 0.5s ease-in-out infinite alternate; }
+.leg-r { animation-direction: alternate-reverse; }
+.arm-l, .arm-r { transform-origin: 32px 34px; animation: armSwing 0.5s ease-in-out infinite alternate; }
+.arm-r { animation-direction: alternate-reverse; }
+@keyframes legSwing {
+  from { transform: rotate(-18deg); }
+  to   { transform: rotate(18deg); }
+}
+@keyframes armSwing {
+  from { transform: rotate(14deg); }
+  to   { transform: rotate(-14deg); }
+}
+
+/* ---------- Grass blades (created by login.html script) ---------- */
+.grass {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  z-index: 3;
+  pointer-events: none;
+}
+.blade {
+  position: absolute;
+  bottom: 0;
+  width: 4px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #a6e87f 0%, #3e8f3e 70%, #245c2e 100%);
+  transform-origin: bottom center;
+  animation: sway 3s ease-in-out infinite;
+}
+@keyframes sway {
+  0%, 100% { transform: rotate(-7deg); }
+  50%      { transform: rotate(8deg); }
+}
+
+/* ---------- Falling leaves (created by login.html script) ---------- */
+#leaves {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+.leaf {
+  position: absolute;
+  top: -30px;
+  width: 14px;
+  height: 10px;
+  border-radius: 0 100% 0 100%;
+  background: radial-gradient(circle at 30% 30%, #d9f7a6, #5cb85c);
+  opacity: 0;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes fall {
+  0%   { transform: translate(0, 0) rotate(0deg);      opacity: 0; }
+  10%  { opacity: 0.9; }
+  50%  { transform: translate(40px, 50vh) rotate(180deg); }
+  100% { transform: translate(80px, 100vh) rotate(360deg); opacity: 0; }
+}
+
+/* Decorative rings: keep them soft over the scene */
+.left-panel .deco { z-index: 1; opacity: 0.6; }
+
+/* ---------- Right side: softer background ---------- */
+.right-panel {
+  background: linear-gradient(160deg, #fdf9f3 0%, #eef7ee 100%);
+}
+
+/* ---------- Mobile: give the scene a height ---------- */
+@media (max-width: 820px) {
+  .left-panel { min-height: 300px; }
+  .sun { width: 60px; height: 60px; top: 6%; right: 8%; }
+  .farmer-walker { bottom: 26%; }
+}
+
+/* ---------- Respect "reduce motion" settings ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sun, .cloud, .farmer-walker, .farmer-svg,
+  .leg-l, .leg-r, .arm-l, .arm-r,
+  .blade, .leaf { animation: none !important; }
+  .leaf { opacity: 0; }
+}
+
+/* ---------- 3D farmer (Three.js canvas, see farmer3d.js) ---------- */
+.farmer-walker {
+  left: -140px;
+  width: 110px;
+  bottom: 22%;
+  animation: walk3d 18s linear infinite;
+}
+.farmer3d { width: 110px; height: 150px; }
+.farmer3d canvas { display: block; width: 100% !important; height: 100% !important; }
+.farmer-svg { display: none; }
+@keyframes walk3d {
+  from { left: -140px; }
+  to   { left: calc(100% + 60px); }
+}
+@media (max-width: 820px) {
+  .farmer-walker { width: 84px; bottom: 26%; }
+  .farmer3d { width: 84px; height: 114px; }
+}
+
+/* =====================================================
+   PREMIUM LOOK: animated sky, light rays, glass card
+===================================================== */
+
+/* Slowly shifting deep-green to teal sky */
+.left-panel {
+  background: linear-gradient(160deg, #0f3d2a 0%, #1f5f7a 30%, #2f8f7a 55%, #8fcf9a 80%, #2f7a3c 100%);
+  background-size: 220% 220%;
+  animation: skyShift 22s ease-in-out infinite;
+  box-shadow: inset 0 0 140px rgba(0, 0, 0, 0.28);
+}
+@keyframes skyShift {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+
+/* Soft rotating light rays from the sun */
+.left-panel::after {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 75% 12%,
+    rgba(255, 240, 190, 0.07) 0deg 5deg, transparent 5deg 16deg);
+  animation: raysSpin 60s linear infinite;
+}
+@keyframes raysSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Golden pollen canvas (drawn by static/bg_fx.js) */
+.dust-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Brand name with a slow golden shimmer */
+.brand-name {
+  background: linear-gradient(90deg, #ffffff 0%, #ffe08a 35%, #ffffff 70%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s linear infinite;
+  text-shadow: none;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.3));
+}
+@keyframes shimmer {
+  from { background-position: 200% center; }
+  to   { background-position: -200% center; }
+}
+
+/* Right side: frosted glass card around the form */
+.right-inner {
+  background: rgba(255, 255, 255, 0.72);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 28px;
+  padding: 40px 36px;
+  box-shadow: 0 30px 80px rgba(26, 61, 34, 0.18);
+}
+@media (max-width: 820px) {
+  .right-inner { padding: 26px 22px; border-radius: 22px; }
+}
+
+/* Reduce motion: stop the new animations too */
+@media (prefers-reduced-motion: reduce) {
+  .left-panel, .left-panel::after, .brand-name { animation: none !important; }
+}

@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: agrosmart
+    env: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --timeout 120
+    envVars:
+      - key: DATABASE_URL
+        value: postgresql://user:password@host:5432/dbname?sslmode=require
+      - key: SECRET_KEY
+        value: replace_with_a_long_random_secret
+      - key: AI_PROVIDER
+        value: groq
+      - key: AI_MODEL
+        value: llama-3.3-70b-versatile
+      - key: AI_VISION_MODEL
+        value: qwen/qwen3.8-27b
+      - key: GROQ_API_KEY
+        value: replace_with_groq_api_key
+      - key: OPENWEATHER_API_KEY
+        value: replace_with_openweather_key

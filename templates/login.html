@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>AgroSmart — Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='login_scene.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="left-panel">
+  <div class="scene" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+    <div class="hill h1"></div><div class="hill h2"></div>
+    <div class="field"></div>
+    <div class="farmer-walker">
+      <div id="farmer3d" class="farmer3d"></div>
+    </div>
+    <div class="grass" id="grass"></div>
+    <div id="leaves"></div>
+  </div>
+  <div class="left-inner">
+    <div class="logo-mark"><div class="logo-leaf">🌾</div></div>
+    <h1 class="brand-name">AgroSmart</h1>
+    <p class="brand-tagline" data-lang="login_tagline">Intelligent Farming,<br><em>for every farmer.</em></p>
+    <div class="features-list">
+      <div class="feature-item"><span class="feat-icon">🌦</span><div><strong data-lang="feat_weather">Live Weather</strong><p data-lang="feat_weather_p">Real-time forecasts</p></div></div>
+      <div class="feature-item"><span class="feat-icon">🌱</span><div><strong data-lang="feat_crop">Crop Advisor</strong><p data-lang="feat_crop_p">AI-powered recommendations</p></div></div>
+      <div class="feature-item"><span class="feat-icon">🧠</span><div><strong data-lang="feat_disease">Disease Diagnosis</strong><p data-lang="feat_disease_p">Detect crop disease early</p></div></div>
+      <div class="feature-item"><span class="feat-icon">💧</span><div><strong data-lang="feat_irr">Smart Irrigation</strong><p data-lang="feat_irr_p">Optimize water usage</p></div></div>
+    </div>
+    <div class="left-footer" data-lang="login_footer">Trusted by farmers across India 🇮🇳</div>
+  </div>
+  <div class="deco deco-1"></div><div class="deco deco-2"></div><div class="deco deco-3"></div>
+</div>
+
+<div class="right-panel">
+  <div class="right-inner">
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login',this)" data-lang="tab_returning">Returning Farmer</button>
+      <button class="tab" onclick="switchTab('register',this)" data-lang="tab_new">New Here?</button>
+    </div>
+
+    <!-- ── RETURNING FARMER TAB ── -->
+    <div id="tab-login" class="form-panel active">
+      <div class="form-header">
+        <h2 data-lang="welcome_back">Welcome back 👋</h2>
+        <p data-lang="enter_mobile">Enter your mobile to continue</p>
+      </div>
+
+      <div class="input-group">
+        <label data-lang="mobile_number">Mobile Number</label>
+        <div class="input-wrap">
+          <span class="input-prefix">+91</span>
+          <input type="tel" id="login_mobile" placeholder="98765 43210" maxlength="10">
+        </div>
+      </div>
+
+      <!-- Fix 2: Simple always-visible password field, no checkbox -->
+      <div class="input-group" style="margin-top:14px">
+        <label data-lang="password_label">Password</label> <span class="opt-label" data-lang="pwd_hint_login">(leave blank if not set)</span>
+        <input type="password" id="login_password" data-ph="pwd_ph" placeholder="Enter password if you have one">
+      </div>
+
+      <div id="loginError" class="login-error-box" style="display:none"></div>
+
+      <button class="btn-primary" onclick="loginUser()">
+        <span data-lang="login_btn">Login to Dashboard</span><span class="btn-arrow">→</span>
+      </button>
+      <p class="form-note"><span data-lang="no_account">No account?</span> <a href="#" onclick="switchTabByName('register')" data-lang="create_profile_link">Create your profile →</a></p>
+    </div>
+
+    <!-- ── NEW HERE TAB ── -->
+    <div id="tab-register" class="form-panel">
+      <div class="form-header">
+        <h2 data-lang="setup_farm">Set up your farm 🌾</h2>
+        <p data-lang="takes_min">Takes less than a minute</p>
+      </div>
+
+      <div class="input-grid">
+        <div class="input-group full">
+          <label data-lang="full_name_label">Full Name</label>
+          <input type="text" id="name" placeholder="e.g.Yogesh Tibole">
+        </div>
+        <div class="input-group full">
+          <label><span data-lang="mobile_required">Mobile Number</span> <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-prefix">+91</span>
+            <input type="tel" id="phone" placeholder="98765 43210" maxlength="10" required>
+          </div>
+        </div>
+        <div class="input-group full">
+          <label data-lang="village_location">Village / Location</label>
+          <input type="text" id="location" placeholder="e.g. Pune, Maharashtra">
+        </div>
+        <div class="input-group half">
+          <label data-lang="farm_size_label">Farm Size (acres)</label>
+          <input type="number" id="farmSize" placeholder="0" min="0">
+        </div>
+        <div class="input-group half">
+          <label data-lang="soil_ph_label">Soil pH</label>
+          <input type="number" id="soilPh" placeholder="7.0" step="0.1" min="0" max="14">
+        </div>
+        <div class="input-group full">
+          <label data-lang="soil_type_label">Soil Type</label>
+          <select id="soilType">
+            <option value="" data-lang="select_soil_type">Select soil type</option>
+            <option value="Black Soil">Black Soil</option>
+            <option value="Red Soil">Red Soil</option>
+            <option value="Alluvial Soil">Alluvial Soil</option>
+            <option value="Laterite Soil">Laterite Soil</option>
+          </select>
+        </div>
+
+        <!-- Fix 1: Password in register tab — simple, always visible -->
+        <div class="input-group full">
+          <label data-lang="set_password">Set Password</label> <span class="opt-label" data-lang="pwd_optional">(optional — can set later too)</span>
+          <input type="password" id="reg_password" data-ph="pwd_min" placeholder="Min 6 characters">
+        </div>
+        <!-- Confirm only shows when password is typed -->
+        <div class="input-group full" id="confirmRow" style="display:none">
+          <label data-lang="confirm_password">Confirm Password</label>
+          <input type="password" id="reg_confirm" data-ph="repeat_pwd" placeholder="Repeat password">
+        </div>
+
+      </div>
+
+      <button class="btn-primary" onclick="createProfile()">
+        <span data-lang="create_enter">Create Profile & Enter</span><span class="btn-arrow">→</span>
+      </button>
+      <p class="form-note"><span data-lang="already_reg">Already registered?</span> <a href="#" onclick="switchTabByName('login')" data-lang="login_link">Login →</a></p>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay">
+      <div class="spinner"></div>
+      <p id="loadingMsg">Please wait...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var g = document.getElementById('grass');
+  for (var i = 0; i < 70; i++) {
+    var b = document.createElement('span');
+    b.className = 'blade';
+    var h = 28 + Math.random() * 60;
+    b.style.height = h + 'px';
+    b.style.left = (Math.random() * 100) + '%';
+    b.style.animationDelay = (-Math.random() * 3) + 's';
+    b.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+    g.appendChild(b);
+  }
+  var l = document.getElementById('leaves');
+  for (var j = 0; j < 9; j++) {
+    var lf = document.createElement('span');
+    lf.className = 'leaf';
+    lf.style.left = (Math.random() * 100) + '%';
+    lf.style.animationDuration = (7 + Math.random() * 6) + 's';
+    lf.style.animationDelay = (-Math.random() * 10) + 's';
+    l.appendChild(lf);
+  }
+})();
+</script>
+<script src="{{ url_for('static', filename='shared.js') }}"></script>
+<script>
+function switchTab(name, btn){
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('.form-panel').forEach(function(p){ p.classList.remove('active'); });
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+}
+function switchTabByName(name){
+  switchTab(name, name==='login'
+    ? document.querySelector('.tab:first-child')
+    : document.querySelector('.tab:last-child'));
+}
+function showLoading(msg){
+  document.getElementById('loadingOverlay').style.display='flex';
+  document.getElementById('loadingMsg').innerText = msg||'Please wait...';
+}
+function hideLoading(){ document.getElementById('loadingOverlay').style.display='none'; }
+
+function showLoginError(msg){
+  var el = document.getElementById('loginError');
+  el.innerText = msg; el.style.display='block';
+  setTimeout(function(){ el.style.display='none'; }, 4000);
+}
+
+// Show confirm field only when user starts typing password
+document.addEventListener('DOMContentLoaded', function(){
+  // Apply saved language
+  var lang = localStorage.getItem('agro_lang') || 'en';
+  if(typeof applyLang === 'function') applyLang(lang);
+
+  var pwdInput = document.getElementById('reg_password');
+  if(pwdInput){
+    pwdInput.addEventListener('input', function(){
+      document.getElementById('confirmRow').style.display = this.value.length > 0 ? 'block' : 'none';
+    });
+  }
+});
+
+// ── LOGIN: phone only OR phone+password (auto-detect) ──
+function loginUser(){
+  var mobile   = document.getElementById('login_mobile').value.trim();
+  var password = document.getElementById('login_password').value.trim();
+  if(!mobile){ shake('login_mobile'); return; }
+
+  // Auto-detect: if password typed → use password mode
+  var mode = password ? 'with_password' : 'phone_only';
+
+  showLoading('Logging in...');
+  fetch('/simple_login', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({mobile:mobile, password:password, mode:mode})
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if(d.status==='success'){
+      localStorage.setItem('phone',    d.phone    || mobile);
+      localStorage.setItem('name',     d.name     || '');
+      localStorage.setItem('location', d.location || '');
+      localStorage.setItem('farmSize', d.farm_size|| '');
+      localStorage.setItem('soilPh',   d.soil_ph  || '');
+      localStorage.setItem('soilType', d.soil_type|| '');
+      window.location.href = "{{ url_for('dashboard') }}";
+    } else {
+      hideLoading();
+      showLoginError(d.msg || 'Login failed. Try again.');
+    }
+  }).catch(function(){ hideLoading(); showLoginError('Something went wrong. Try again.'); });
+}
+
+// ── REGISTER: profile + optional password ──
+function createProfile(){
+  var phone = document.getElementById('phone').value.trim();
+  if(!phone){ shake('phone'); return; }
+
+  var name     = document.getElementById('name').value.trim();
+  var location = document.getElementById('location').value.trim();
+  var farmSize = document.getElementById('farmSize').value;
+  var soilPh   = document.getElementById('soilPh').value;
+  var soilType = document.getElementById('soilType').value;
+  var password = document.getElementById('reg_password').value.trim();
+  var confirm  = document.getElementById('reg_confirm').value.trim();
+
+  if(password){
+    if(password.length < 6){
+      alert('Password must be at least 6 characters.'); return;
+    }
+    if(confirm && password !== confirm){
+      alert('Passwords do not match.'); return;
+    }
+  }
+
+  showLoading('Creating your profile...');
+
+  // Step 1: Create session
+  fetch('/simple_login', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({mobile:phone, mode:'phone_only'})
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(d){
+    if(d.status !== 'success'){ throw new Error('Login failed'); }
+    showLoading('Saving farm details...');
+    // Step 2: Save profile
+    return fetch('/save_profile', {
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded','X-Requested-With':'XMLHttpRequest'},
+      body: new URLSearchParams({name:name, location:location, phone:phone,
+                                  farm_size:farmSize, soil_ph:soilPh, soil_type:soilType})
+    });
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(saved){
+    // Step 3: Save password if entered
+    if(password){
+      showLoading('Saving password...');
+      return fetch('/set_password_ajax', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({new_password:password})
+      }).then(function(){ return saved; });
+    }
+    return saved;
+  })
+  .then(function(saved){
+    localStorage.setItem('name',     saved.name     || name);
+    localStorage.setItem('phone',    phone);
+    localStorage.setItem('location', saved.location || location);
+    window.location.href = "{{ url_for('dashboard') }}";
+  })
+  .catch(function(){ hideLoading(); alert('Something went wrong. Try again.'); });
+}
+
+function shake(id){
+  var el = document.getElementById(id);
+  el.classList.add('shake'); el.focus();
+  setTimeout(function(){ el.classList.remove('shake'); }, 500);
+}
+
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){
+    if(document.getElementById('tab-login').classList.contains('active')) loginUser();
+    else createProfile();
+  }
+});
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="{{ url_for('static', filename='farmer3d.js') }}"></script>
+<script src="{{ url_for('static', filename='bg_fx.js') }}"></script>
+</body>
+</html>

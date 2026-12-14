@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>History | AgroSmart</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='shared.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='history.css') }}">
+</head>
+<body>
+{% set active='history' %}
+{% include '_sidebar.html' %}
+<div class="main">
+  <p class="page-title">🕒 <span data-lang="activity_history">Activity History</span></p>
+  <p class="page-sub" data-lang="hist_sub">Complete record of all your logins and page activities</p>
+
+  <div class="tabs-row">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('all',this)" data-lang="tab_all">All</button>
+      <button class="tab" onclick="switchTab('logins',this)" data-lang="tab_logins">🔑 Logins</button>
+      <button class="tab" onclick="switchTab('actions',this)" data-lang="tab_activity">⚡ Activity</button>
+    </div>
+    <button class="del-all-btn" onclick="confirmDeleteAll()" data-lang="clear_all">🗑 Clear All</button>
+  </div>
+
+  <!-- ALL TAB -->
+  <div id="tab-all" class="tab-content">
+    {% if login_history or activity %}
+      <div class="section-delete-row">
+        <button class="del-section-btn" onclick="confirmDelete('all_logins')" data-lang="clear_logins">🗑 Clear Logins</button>
+        <button class="del-section-btn" onclick="confirmDelete('all_activity')" data-lang="clear_activity">🗑 Clear Activity</button>
+      </div>
+      <div class="timeline">
+        {% for log in login_history %}
+        <div class="tl-item">
+          <div class="tl-dot login"></div>
+          <div class="tl-body">
+            <p class="tl-label" data-lang="logged_in">🔑 Logged in</p>
+            <p class="tl-time">{{ log[1].strftime('%d %b %Y, %I:%M %p') }}</p>
+          </div>
+          <span class="tl-badge badge-login">login</span>
+          <button class="del-item-btn" data-id="{{ log[0] }}" data-type="login" title="Delete">✕</button>
+        </div>
+        {% endfor %}
+        {% for act in activity %}
+        <div class="tl-item">
+          <div class="tl-dot action"></div>
+          <div class="tl-body">
+            <p class="tl-label">{{ page_icon(act[3]) }} {{ act[1] }}</p>
+            <p class="tl-time">{{ act[2].strftime('%d %b %Y, %I:%M %p') }}</p>
+          </div>
+          <span class="tl-badge badge-page-{{ act[3] or 'general' }}">{{ act[3] or 'general' }}</span>
+          <button class="del-item-btn" data-id="{{ act[0] }}" data-type="activity" title="Delete">✕</button>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state"><div style="font-size:48px;margin-bottom:12px">📭</div><p data-lang="no_history">No history yet</p></div>
+    {% endif %}
+  </div>
+
+  <!-- LOGINS TAB -->
+  <div id="tab-logins" class="tab-content" style="display:none">
+    {% if login_history %}
+      <div class="section-delete-row"><button class="del-section-btn" onclick="confirmDelete('all_logins')" data-lang="clear_all_logins">🗑 Clear All Logins</button></div>
+      <div class="timeline">
+        {% for log in login_history %}
+        <div class="tl-item">
+          <div class="tl-dot login"></div>
+          <div class="tl-body"><p class="tl-label" data-lang="logged_in">🔑 Logged in</p><p class="tl-time">{{ log[1].strftime('%d %b %Y, %I:%M %p') }}</p></div>
+          <span class="tl-badge badge-login">login</span>
+          <button class="del-item-btn" data-id="{{ log[0] }}" data-type="login" title="Delete">✕</button>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}<div class="empty-state"><p data-lang="no_login_records">No login records</p></div>{% endif %}
+  </div>
+
+  <!-- ACTIVITY TAB -->
+  <div id="tab-actions" class="tab-content" style="display:none">
+    {% if activity %}
+      <div class="section-delete-row"><button class="del-section-btn" onclick="confirmDelete('all_activity')" data-lang="clear_all_activity">🗑 Clear All Activity</button></div>
+      <div class="timeline">
+        {% for act in activity %}
+        <div class="tl-item">
+          <div class="tl-dot action"></div>
+          <div class="tl-body">
+            <p class="tl-label">{{ page_icon(act[3]) }} {{ act[1] }}</p>
+            <p class="tl-time">{{ act[2].strftime('%d %b %Y, %I:%M %p') }}</p>
+          </div>
+          <span class="tl-badge badge-page-{{ act[3] or 'general' }}">{{ act[3] or 'general' }}</span>
+          <button class="del-item-btn" data-id="{{ act[0] }}" data-type="activity" title="Delete">✕</button>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}<div class="empty-state"><p data-lang="no_activity_yet">No activity yet</p></div>{% endif %}
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='shared.js') }}"></script>
+<script>
+window.onload = function(){
+  setNavUser("{{ user[0] if user and user[0] else '' }}", "{{ user[2] if user else '' }}");
+  document.querySelectorAll('.del-item-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      deleteItem(this.getAttribute('data-id'), this.getAttribute('data-type'), this);
+    });
+  });
+};
+function switchTab(name,btn){
+  document.querySelectorAll('.tab-content').forEach(function(t){t.style.display='none';});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+  document.getElementById('tab-'+name).style.display='block'; btn.classList.add('active');
+}
+function deleteItem(id,type,btnEl){
+  if(!confirm('Delete this record?')) return;
+  fetch('/delete_history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,type:type})})
+  .then(function(r){return r.json();})
+  .then(function(d){
+    if(d.status==='success'){
+      var row=btnEl.closest('.tl-item');
+      if(row){row.style.opacity='0';row.style.transition='opacity 0.3s';setTimeout(function(){row.remove();},320);}
+    }
+  });
+}
+function confirmDelete(mode){
+  var msg=mode==='all_logins'?'Clear all login records?':mode==='all_activity'?'Clear all activity?':'Clear ALL history?';
+  if(!confirm(msg)) return;
+  fetch('/delete_history',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:mode})})
+  .then(function(r){return r.json();}).then(function(d){if(d.status==='success') window.location.reload();});
+}
+function confirmDeleteAll(){ confirmDelete('all'); }
+</script>
+</body>
+</html>
